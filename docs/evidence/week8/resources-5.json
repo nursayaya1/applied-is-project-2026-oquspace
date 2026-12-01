@@ -1,0 +1,307 @@
+[
+  {
+    "time": 1796130207.0958598,
+    "cpu_one_core_percent": 0.0,
+    "rss_mb": 78.625
+  },
+  {
+    "time": 1796130208.1056845,
+    "cpu_one_core_percent": 4.7,
+    "rss_mb": 79.7265625
+  },
+  {
+    "time": 1796130209.12185,
+    "cpu_one_core_percent": 9.2,
+    "rss_mb": 79.73046875
+  },
+  {
+    "time": 1796130210.1425195,
+    "cpu_one_core_percent": 1.5,
+    "rss_mb": 79.73046875
+  },
+  {
+    "time": 1796130211.1571214,
+    "cpu_one_core_percent": 0.0,
+    "rss_mb": 79.73046875
+  },
+  {
+    "time": 1796130212.1702132,
+    "cpu_one_core_percent": 6.2,
+    "rss_mb": 79.73046875
+  },
+  {
+    "time": 1796130213.1862702,
+    "cpu_one_core_percent": 3.1,
+    "rss_mb": 79.73046875
+  },
+  {
+    "time": 1796130214.1947625,
+    "cpu_one_core_percent": 1.5,
+    "rss_mb": 79.73046875
+  },
+  {
+    "time": 1796130215.2069724,
+    "cpu_one_core_percent": 12.3,
+    "rss_mb": 79.73046875
+  },
+  {
+    "time": 1796130216.221434,
+    "cpu_one_core_percent": 10.8,
+    "rss_mb": 79.734375
+  },
+  {
+    "time": 1796130217.231708,
+    "cpu_one_core_percent": 12.5,
+    "rss_mb": 79.734375
+  },
+  {
+    "time": 1796130218.2455904,
+    "cpu_one_core_percent": 0.0,
+    "rss_mb": 79.65234375
+  },
+  {
+    "time": 1796130219.257035,
+    "cpu_one_core_percent": 0.0,
+    "rss_mb": 79.65234375
+  },
+  {
+    "time": 1796130220.2739484,
+    "cpu_one_core_percent": 4.6,
+    "rss_mb": 79.6640625
+  },
+  {
+    "time": 1796130221.2872293,
+    "cpu_one_core_percent": 6.2,
+    "rss_mb": 79.6640625
+  },
+  {
+    "time": 1796130222.2985759,
+    "cpu_one_core_percent": 12.3,
+    "rss_mb": 79.6640625
+  },
+  {
+    "time": 1796130223.3126957,
+    "cpu_one_core_percent": 1.5,
+    "rss_mb": 79.6640625
+  },
+  {
+    "time": 1796130224.3723178,
+    "cpu_one_core_percent": 0.0,
+    "rss_mb": 79.6640625
+  },
+  {
+    "time": 1796130225.3819861,
+    "cpu_one_core_percent": 1.5,
+    "rss_mb": 79.6640625
+  },
+  {
+    "time": 1796130226.3912377,
+    "cpu_one_core_percent": 0.0,
+    "rss_mb": 79.6640625
+  },
+  {
+    "time": 1796130227.4011955,
+    "cpu_one_core_percent": 0.0,
+    "rss_mb": 79.66796875
+  },
+  {
+    "time": 1796130228.4121623,
+    "cpu_one_core_percent": 1.5,
+    "rss_mb": 79.66796875
+  },
+  {
+    "time": 1796130229.4223123,
+    "cpu_one_core_percent": 6.2,
+    "rss_mb": 79.6953125
+  },
+  {
+    "time": 1796130230.4349546,
+    "cpu_one_core_percent": 0.0,
+    "rss_mb": 79.6953125
+  },
+  {
+    "time": 1796130231.451884,
+    "cpu_one_core_percent": 3.1,
+    "rss_mb": 79.6953125
+  },
+  {
+    "time": 1796130232.463523,
+    "cpu_one_core_percent": 1.5,
+    "rss_mb": 79.6953125
+  },
+  {
+    "time": 1796130233.473484,
+    "cpu_one_core_percent": 9.2,
+    "rss_mb": 79.6953125
+  },
+  {
+    "time": 1796130234.486291,
+    "cpu_one_core_percent": 12.3,
+    "rss_mb": 79.69921875
+  },
+  {
+    "time": 1796130235.4956827,
+    "cpu_one_core_percent": 4.7,
+    "rss_mb": 79.67578125
+  },
+  {
+    "time": 1796130236.5067496,
+    "cpu_one_core_percent": 6.2,
+    "rss_mb": 79.67578125
+  },
+  {
+    "time": 1796130237.520218,
+    "cpu_one_core_percent": 4.6,
+    "rss_mb": 79.6796875
+  },
+  {
+    "time": 1796130238.5305617,
+    "cpu_one_core_percent": 0.0,
+    "rss_mb": 79.6796875
+  },
+  {
+    "time": 1796130239.5393093,
+    "cpu_one_core_percent": 12.3,
+    "rss_mb": 79.625
+  },
+  {
+    "time": 1796130240.5516372,
+    "cpu_one_core_percent": 9.2,
+    "rss_mb": 79.625
+  },
+  {
+    "time": 1796130241.5623734,
+    "cpu_one_core_percent": 0.0,
+    "rss_mb": 79.625
+  },
+  {
+    "time": 1796130242.571252,
+    "cpu_one_core_percent": 4.6,
+    "rss_mb": 79.62890625
+  },
+  {
+    "time": 1796130243.5848215,
+    "cpu_one_core_percent": 0.0,
+    "rss_mb": 79.6328125
+  },
+  {
+    "time": 1796130244.5961406,
+    "cpu_one_core_percent": 0.0,
+    "rss_mb": 79.6328125
+  },
+  {
+    "time": 1796130245.6208122,
+    "cpu_one_core_percent": 0.0,
+    "rss_mb": 79.6328125
+  },
+  {
+    "time": 1796130246.631254,
+    "cpu_one_core_percent": 6.2,
+    "rss_mb": 79.6328125
+  },
+  {
+    "time": 1796130247.642906,
+    "cpu_one_core_percent": 0.0,
+    "rss_mb": 79.6328125
+  },
+  {
+    "time": 1796130248.6521535,
+    "cpu_one_core_percent": 1.6,
+    "rss_mb": 79.6328125
+  },
+  {
+    "time": 1796130249.6630135,
+    "cpu_one_core_percent": 0.0,
+    "rss_mb": 79.6328125
+  },
+  {
+    "time": 1796130250.67606,
+    "cpu_one_core_percent": 7.7,
+    "rss_mb": 79.63671875
+  },
+  {
+    "time": 1796130251.6852312,
+    "cpu_one_core_percent": 0.0,
+    "rss_mb": 79.63671875
+  },
+  {
+    "time": 1796130252.7000365,
+    "cpu_one_core_percent": 4.6,
+    "rss_mb": 79.63671875
+  },
+  {
+    "time": 1796130253.7117846,
+    "cpu_one_core_percent": 7.7,
+    "rss_mb": 79.63671875
+  },
+  {
+    "time": 1796130254.723365,
+    "cpu_one_core_percent": 4.6,
+    "rss_mb": 79.63671875
+  },
+  {
+    "time": 1796130255.738261,
+    "cpu_one_core_percent": 12.3,
+    "rss_mb": 79.63671875
+  },
+  {
+    "time": 1796130256.7535005,
+    "cpu_one_core_percent": 1.5,
+    "rss_mb": 79.640625
+  },
+  {
+    "time": 1796130257.7649198,
+    "cpu_one_core_percent": 0.0,
+    "rss_mb": 79.64453125
+  },
+  {
+    "time": 1796130258.77706,
+    "cpu_one_core_percent": 0.0,
+    "rss_mb": 79.64453125
+  },
+  {
+    "time": 1796130259.7938287,
+    "cpu_one_core_percent": 4.6,
+    "rss_mb": 79.6484375
+  },
+  {
+    "time": 1796130260.8029835,
+    "cpu_one_core_percent": 10.8,
+    "rss_mb": 79.6484375
+  },
+  {
+    "time": 1796130261.8142154,
+    "cpu_one_core_percent": 0.0,
+    "rss_mb": 79.6484375
+  },
+  {
+    "time": 1796130262.8259,
+    "cpu_one_core_percent": 1.6,
+    "rss_mb": 79.6484375
+  },
+  {
+    "time": 1796130263.842031,
+    "cpu_one_core_percent": 0.0,
+    "rss_mb": 79.65234375
+  },
+  {
+    "time": 1796130264.8582826,
+    "cpu_one_core_percent": 1.5,
+    "rss_mb": 79.65234375
+  },
+  {
+    "time": 1796130265.867416,
+    "cpu_one_core_percent": 1.5,
+    "rss_mb": 79.6015625
+  },
+  {
+    "time": 1796130266.8810148,
+    "cpu_one_core_percent": 1.5,
+    "rss_mb": 79.6015625
+  },
+  {
+    "time": 1796130267.905229,
+    "cpu_one_core_percent": 1.5,
+    "rss_mb": 79.6015625
+  }
+]

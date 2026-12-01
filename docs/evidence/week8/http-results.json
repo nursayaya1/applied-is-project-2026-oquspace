@@ -1,0 +1,293 @@
+[
+  {
+    "scenario": "Бос құпиясөз қабылданбайды",
+    "expected": 422,
+    "actual": 422,
+    "response": {
+      "detail": [
+        {
+          "loc": [
+            "body",
+            "password"
+          ],
+          "type": "string_too_short",
+          "msg": "String should have at least 1 character"
+        }
+      ]
+    },
+    "passed": true
+  },
+  {
+    "scenario": "Қате логин",
+    "expected": 401,
+    "actual": 401,
+    "response": {
+      "detail": "Пайдаланушы аты немесе құпиясөз қате"
+    },
+    "passed": true
+  },
+  {
+    "scenario": "Қорғалған ресурсқа токенсіз кіру",
+    "expected": 401,
+    "actual": 401,
+    "response": {
+      "detail": "Алдымен жүйеге кіріңіз"
+    },
+    "passed": true
+  },
+  {
+    "scenario": "Студент тіркелгісін құру",
+    "expected": 201,
+    "actual": 201,
+    "response": {
+      "id": 1,
+      "username": "audit_75df340941",
+      "role": "student"
+    },
+    "passed": true
+  },
+  {
+    "scenario": "Студентке әкімші ресурсы жабық",
+    "expected": 403,
+    "actual": 403,
+    "response": {
+      "detail": "Бұл әрекет тек әкімшіге қолжетімді"
+    },
+    "passed": true
+  },
+  {
+    "scenario": "GET тізім",
+    "expected": 200,
+    "actual": 200,
+    "response": [
+      {
+        "title": "Дерекқор моделін жобалау",
+        "description": "Төрт кестеден тұратын оқу жүйесінің моделін құру.",
+        "subject_id": 2,
+        "type_id": 1,
+        "due_date": "2026-11-29",
+        "priority": 2,
+        "estimated_minutes": 80,
+        "status": "done",
+        "id": 5
+      },
+      {
+        "title": "Python функцияларын қайталау",
+        "description": "Аргументтер, қайтарылатын мән және қателерді өңдеу.",
+        "subject_id": 1,
+        "type_id": 3,
+        "due_date": "2026-11-30",
+        "priority": 2,
+        "estimated_minutes": 45,
+        "status": "todo",
+        "id": 4
+      },
+      {
+        "title": "FastAPI арқылы сұраулар құру",
+        "description": "GET және POST сұрауларын тексеріп, нәтижесін есепке енгізу.",
+        "subject_id": 1,
+        "type_id": 1,
+        "due_date": "2026-12-01",
+        "priority": 3,
+        "estimated_minutes": 90,
+        "status": "in_progress",
+        "id": 1
+      },
+      {
+        "title": "SQL кестелерінің байланысын жасау",
+        "description": "Бастапқы және сыртқы кілттерді қолдану. ER сызбасын дайындау.",
+        "subject_id": 2,
+        "type_id": 1,
+        "due_date": "2026-12-02",
+        "priority": 3,
+        "estimated_minutes": 60,
+        "status": "todo",
+        "id": 2
+      },
+      {
+        "title": "Жаңа сөздерді қайталау",
+        "description": "Оқу және технология тақырыбындағы 20 сөзді қайталау.",
+        "subject_id": 3,
+        "type_id": 2,
+        "due_date": "2026-12-03",
+        "priority": 1,
+        "estimated_minutes": 25,
+        "status": "todo",
+        "id": 3
+      }
+    ],
+    "passed": true
+  },
+  {
+    "scenario": "Бос нысан",
+    "expected": 422,
+    "actual": 422,
+    "response": {
+      "detail": [
+        {
+          "loc": [
+            "body",
+            "title"
+          ],
+          "type": "missing",
+          "msg": "Field required"
+        },
+        {
+          "loc": [
+            "body",
+            "subject_id"
+          ],
+          "type": "missing",
+          "msg": "Field required"
+        },
+        {
+          "loc": [
+            "body",
+            "type_id"
+          ],
+          "type": "missing",
+          "msg": "Field required"
+        }
+      ]
+    },
+    "passed": true
+  },
+  {
+    "scenario": "Қате JSON",
+    "expected": 400,
+    "actual": 400,
+    "response": {
+      "detail": [
+        {
+          "loc": [
+            "body",
+            1
+          ],
+          "type": "json_invalid",
+          "msg": "JSON decode error"
+        }
+      ]
+    },
+    "passed": true
+  },
+  {
+    "scenario": "POST тапсырма",
+    "expected": 201,
+    "actual": 201,
+    "response": {
+      "title": "HTTP интеграциялық сынақ",
+      "description": "",
+      "subject_id": 1,
+      "type_id": 1,
+      "due_date": "2026-12-01",
+      "priority": 2,
+      "estimated_minutes": 45,
+      "status": "todo",
+      "id": 6
+    },
+    "passed": true
+  },
+  {
+    "scenario": "GET жеке тапсырма",
+    "expected": 200,
+    "actual": 200,
+    "response": {
+      "title": "HTTP интеграциялық сынақ",
+      "description": "",
+      "subject_id": 1,
+      "type_id": 1,
+      "due_date": "2026-12-01",
+      "priority": 2,
+      "estimated_minutes": 45,
+      "status": "todo",
+      "id": 6
+    },
+    "passed": true
+  },
+  {
+    "scenario": "PUT толық өзгерту",
+    "expected": 200,
+    "actual": 200,
+    "response": {
+      "title": "Жаңартылған сынақ",
+      "description": "",
+      "subject_id": 1,
+      "type_id": 1,
+      "due_date": "2026-12-01",
+      "priority": 2,
+      "estimated_minutes": 45,
+      "status": "todo",
+      "id": 6
+    },
+    "passed": true
+  },
+  {
+    "scenario": "PATCH күйін өзгерту",
+    "expected": 200,
+    "actual": 200,
+    "response": {
+      "title": "Жаңартылған сынақ",
+      "description": "",
+      "subject_id": 1,
+      "type_id": 1,
+      "due_date": "2026-12-01",
+      "priority": 2,
+      "estimated_minutes": 45,
+      "status": "done",
+      "id": 6
+    },
+    "passed": true
+  },
+  {
+    "scenario": "Оқу жазбасын қосу",
+    "expected": 201,
+    "actual": 201,
+    "response": {
+      "id": 6,
+      "task_id": 6,
+      "note": "",
+      "studied_on": "2026-12-01",
+      "minutes": 25
+    },
+    "passed": true
+  },
+  {
+    "scenario": "DELETE тапсырма",
+    "expected": 204,
+    "actual": 204,
+    "response": "",
+    "passed": true
+  },
+  {
+    "scenario": "Жойылған тапсырма",
+    "expected": 404,
+    "actual": 404,
+    "response": {
+      "detail": "Тапсырма табылмады"
+    },
+    "passed": true
+  },
+  {
+    "scenario": "SQL мәтіні іздеу параметрі ретінде",
+    "expected": 200,
+    "actual": 200,
+    "response": [],
+    "passed": true
+  },
+  {
+    "scenario": "Токенді жою",
+    "expected": 204,
+    "actual": 204,
+    "response": "",
+    "passed": true
+  },
+  {
+    "scenario": "Жойылған токен қабылданбайды",
+    "expected": 401,
+    "actual": 401,
+    "response": {
+      "detail": "Алдымен жүйеге кіріңіз"
+    },
+    "passed": true
+  }
+]

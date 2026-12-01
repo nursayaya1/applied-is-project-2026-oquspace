@@ -1,0 +1,5 @@
+{
+  "register": true,
+  "logout": true,
+  "login": true
+}

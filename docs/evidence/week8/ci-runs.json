@@ -1,0 +1,42 @@
+[
+  {
+    "id": 46653692802,
+    "event": "workflow_dispatch",
+    "status": "completed",
+    "conclusion": "success",
+    "head_sha": "de8df49e4d2cbaa2dd52a6e88b18588dcd5aede1",
+    "html_url": "https://github.com/nursayaya1/applied-is-project-2026-oquspace/actions/runs/46653692802"
+  },
+  {
+    "id": 46652778291,
+    "event": "workflow_dispatch",
+    "status": "completed",
+    "conclusion": "failure",
+    "head_sha": "de8df49e4d2cbaa2dd52a6e88b18588dcd5aede1",
+    "html_url": "https://github.com/nursayaya1/applied-is-project-2026-oquspace/actions/runs/46652778291"
+  },
+  {
+    "id": 46652752400,
+    "event": "push",
+    "status": "completed",
+    "conclusion": "success",
+    "head_sha": "de8df49e4d2cbaa2dd52a6e88b18588dcd5aede1",
+    "html_url": "https://github.com/nursayaya1/applied-is-project-2026-oquspace/actions/runs/46652752400"
+  },
+  {
+    "id": 46650189506,
+    "event": "push",
+    "status": "completed",
+    "conclusion": "success",
+    "head_sha": "c16612f5f406c915243bd411a707d1b01b5efd92",
+    "html_url": "https://github.com/nursayaya1/applied-is-project-2026-oquspace/actions/runs/46650189506"
+  },
+  {
+    "id": 45588590668,
+    "event": "push",
+    "status": "completed",
+    "conclusion": "success",
+    "head_sha": "757700fdc132064f53c3ceeda38ee8518fc1ac4d",
+    "html_url": "https://github.com/nursayaya1/applied-is-project-2026-oquspace/actions/runs/45588590668"
+  }
+]

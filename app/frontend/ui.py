@@ -1,36 +1,40 @@
 import html
 import os
 from datetime import date, timedelta
-from pathlib import Path
 
 import pandas as pd
 import requests
 import streamlit as st
 
 BASE_URL = os.getenv('BACKEND_URL', 'http://127.0.0.1:8000').rstrip('/')
-ASSETS = Path(__file__).parent / 'assets'
-st.set_page_config(page_title='Jasyl · Мой зелёный дом', page_icon='🌿', layout='wide')
-st.markdown('''<style>
-.block-container{max-width:1250px;padding-top:4.5rem;padding-bottom:3rem}
-h1,h2,h3{letter-spacing:-.035em} h1{font-size:2.8rem!important}
-[data-testid="stSidebar"]{background:#113d2c;color:#f5fff6}
-[data-testid="stSidebar"] *{color:inherit}
-[data-testid="stSidebar"] [data-testid="stMarkdownContainer"] p{color:#d4e6da}
-[data-testid="stSidebar"] hr{border-color:#547463}
-[data-testid="stMetric"]{background:white;border:1px solid #dde7df;border-radius:18px;padding:20px}
+REPO = 'https://github.com/nursayaya1/applied-is-project-2026-oquspace'
+STATUS = {'todo': 'Жоспарда', 'in_progress': 'Орындалуда', 'done': 'Аяқталды'}
+PRIORITY = {1: 'Төмен', 2: 'Орташа', 3: 'Жоғары'}
+TODAY = date.today()
+st.set_page_config(page_title='OquSpace · Оқуың өз қолыңда', page_icon='✦', layout='wide')
+st.markdown("""<style>
+.block-container{max-width:1280px;padding-top:3.5rem;padding-bottom:3rem}
+html,body,[class*="css"]{font-family:Arial,sans-serif}
+h1,h2,h3{letter-spacing:-.04em} h1{font-size:2.7rem!important}
+[data-testid="stSidebar"]{background:#f0eefb;border-right:1px solid #e0dcef}
+[data-testid="stSidebar"] [data-testid="stRadio"] label{padding:7px 0}
+[data-testid="stMetric"]{background:#fff;border:1px solid #e8e5f0;border-radius:18px;padding:18px}
+[data-testid="stMetricValue"]{color:#4940a5}
+[data-testid="stForm"]{background:#fff;border-radius:18px}
 [data-testid="stVerticalBlockBorderWrapper"]>div{border-radius:18px}
-.eyebrow{font-size:14px;letter-spacing:.13em;text-transform:uppercase;color:#5b7866;margin-bottom:12px}
-.hero{padding:32px 38px;background:#dcebdc;border-radius:24px;margin:18px 0 26px}
-.hero h1{margin:0;max-width:680px;line-height:1.1;color:#123f2b}
-.hero p{font-size:18px;color:#466553;max-width:650px;margin-bottom:0}
-.brand{font-size:38px;font-weight:750;letter-spacing:-2px;margin-top:10px}
-.badge{display:inline-block;padding:5px 11px;border-radius:30px;background:#e8f1e9;color:#286243;font-size:14px}
-.due{background:#fff0d9;color:#8a5718}
-.plant-name{font-size:24px;font-weight:650;margin:8px 0 2px}
-.muted{color:#688073;font-size:15px}
-button{min-height:42px!important} [data-testid="stForm"]{background:white;border-radius:18px}
-@media(max-width:640px){.hero{padding:24px}.hero h1{font-size:2rem!important}.block-container{padding-top:4rem}}
-</style>''', unsafe_allow_html=True)
+.brand{font-size:32px;font-weight:800;letter-spacing:-1.8px;color:#302365}
+.brand span{color:#7565da}.kicker{font-size:12px;letter-spacing:.15em;color:#7565a1;text-transform:uppercase}
+.hero{display:flex;gap:20px;justify-content:space-between;align-items:center;padding:32px 36px;border-radius:24px;background:#e9e4fc;margin:16px 0 24px;overflow:hidden}
+.hero h1{line-height:1.1;color:#302365;margin:8px 0 14px}.hero p{color:#655c82;max-width:550px;font-size:17px}
+.orbit{width:140px;height:140px;border:1px solid #bcb0e9;border-radius:50%;display:grid;place-items:center;flex-shrink:0;transform:rotate(-12deg);font-size:64px;color:#7764d9;background:#f4f1ff;box-shadow:18px 8px 0 #d8cef6}
+.pill{display:inline-block;border-radius:20px;padding:5px 10px;background:#eeeafa;color:#665398;font-size:12px;margin:0 5px 7px 0}
+.pill.late{background:#fff0ed;color:#ad5a47}.pill.done{background:#e7f5ef;color:#337660}
+.task-title{font-weight:700;font-size:19px;color:#312b49;margin:6px 0 10px;line-height:1.3}
+.muted{font-size:13px;color:#827b91}.task-note{color:#716a80;font-size:14px;min-height:38px}
+.weekday{padding:16px;background:#f0eefb;border-radius:12px;margin-bottom:12px;color:#514279}
+button{min-height:40px!important}
+@media(max-width:700px){.hero{padding:22px}.hero h1{font-size:2rem!important}.orbit{display:none}.block-container{padding-top:3rem}.task-note{min-height:0}}
+</style>""", unsafe_allow_html=True)
 
 
 def api(method, path, **kwargs):
@@ -42,12 +46,12 @@ def api(method, path, **kwargs):
         try:
             detail = error.response.json().get('detail')
             if isinstance(detail, list):
-                detail = '; '.join(f"{e['loc'][-1]}: {e['msg']}" for e in detail)
+                detail = 'Міндетті өрістерді, күнді және сандық мәндерді тексеріңіз.'
         except ValueError:
-            detail = 'Сервер не смог обработать запрос'
-        st.error(f'Не удалось сохранить изменения: {detail}')
+            detail = 'Сервер сұрауды өңдей алмады.'
+        st.error(f'Әрекет орындалмады: {detail}')
     except requests.RequestException:
-        st.error('Не удалось подключиться к серверу. Проверьте, запущен ли Backend, и обновите страницу.')
+        st.error('Серверге қосылу мүмкін болмады. Серверді іске қосып, бетті жаңартыңыз.')
     return None
 
 
@@ -56,171 +60,220 @@ def saved(message):
     st.rerun()
 
 
-def due_in(plant):
-    return (date.fromisoformat(plant['last_watered']) + timedelta(days=plant['watering_days']) - date.today()).days
+def go(page):
+    st.session_state['page'] = page
 
 
 with st.sidebar:
-    st.markdown('<div class="brand">🌿 Jasyl</div>', unsafe_allow_html=True)
-    st.caption('Мой зелёный дом')
+    st.markdown('<div class="brand">✦ Oqu<span>Space</span></div>', unsafe_allow_html=True)
+    st.caption('Студенттің оқу көмекшісі')
     st.divider()
-    page = st.radio('Навигация', ['Обзор', 'Моя коллекция', 'Календарь ухода', 'Журнал', 'О проекте'], label_visibility='collapsed')
+    page = st.radio('Мәзір', ['Басты бет', 'Тапсырмалар', 'Апталық жоспар', 'Оқу журналы', 'Пәндер', 'Нәтижелер', 'Жоба туралы'], key='page', label_visibility='collapsed')
     st.divider()
-    st.markdown('**Растите вместе**\n\nНемного заботы каждый день — и дома становится зеленее.')
+    st.markdown('**Кішкентай қадам. Үлкен нәтиже.**')
+    st.caption('Бүгінгі жоспарыңды реттеп, маңыздысына уақыт бөл.')
     st.caption('Нұрсая Жұматай · ИС 24 а1')
 
 if 'notice' in st.session_state:
     st.success(st.session_state.pop('notice'))
-
-categories = api('GET', '/categories')
-rooms = api('GET', '/rooms')
-plants = api('GET', '/plants')
-if categories is None or rooms is None or plants is None:
-    if st.button('Повторить подключение'):
-        st.rerun()
+subjects = api('GET', '/subjects')
+types = api('GET', '/task-types')
+tasks = api('GET', '/tasks')
+sessions = api('GET', '/study-sessions')
+if any(value is None for value in [subjects, types, tasks, sessions]):
+    if st.button('Қайта қосылу'): st.rerun()
     st.stop()
-cats = {c['id']: c['name'] for c in categories}
-room_names = {r['id']: r['name'] for r in rooms}
+subject_names = {x['id']: x['name'] for x in subjects}
+type_names = {x['id']: x['name'] for x in types}
+active = [x for x in tasks if x['status'] != 'done']
+completed = len(tasks)-len(active)
 
 
-def card(plant):
+def deadline(task):
+    days = (date.fromisoformat(task['due_date'])-TODAY).days
+    if task['status'] == 'done': return 'Аяқталды'
+    if days < 0: return f'{-days} күнге кешікті'
+    if days == 0: return 'Бүгін тапсыру'
+    if days == 1: return 'Ертең тапсыру'
+    return f'{days} күн қалды'
+
+
+def task_card(task, prefix):
     with st.container(border=True):
-        picture = ASSETS / f"plant-{(plant['category_id']-1)%3}.png"
-        if picture.exists():
-            st.image(str(picture), width='stretch')
-        st.markdown(f'<div class="plant-name">{html.escape(plant["name"])}</div><div class="muted">{html.escape(plant["species"])}</div>', unsafe_allow_html=True)
-        days = due_in(plant)
-        label = 'Пора полить' if days <= 0 else f'Полив через {days} дн.'
-        st.markdown(f'<p><span class="badge {"due" if days <= 0 else ""}">{label}</span></p>', unsafe_allow_html=True)
-        st.caption(f'{room_names[plant["room_id"]]} · каждые {plant["watering_days"]} дн.')
-        if st.button('Отметить полив', key=f'water-{plant["id"]}', width='stretch'):
-            if api('POST', f'/plants/{plant["id"]}/care', json={'action':'Полив'}):
-                saved(f'{plant["name"]}: полив записан')
+        late = task['due_date'] < str(TODAY) and task['status'] != 'done'
+        esc = html.escape
+        badge = 'done' if task['status'] == 'done' else 'late' if late else ''
+        st.markdown(f'<span class="pill">{esc(subject_names[task["subject_id"]])}</span><span class="pill {badge}">{deadline(task)}</span><div class="task-title">{esc(task["title"])}</div><div class="task-note">{esc(task["description"][:150])}</div>', unsafe_allow_html=True)
+        st.caption(f'{type_names[task["type_id"]]} · {task["estimated_minutes"]} минут · {PRIORITY[task["priority"]]} басымдық')
+        st.caption(f'{task["due_date"]} · {STATUS[task["status"]]}')
+        target = 'todo' if task['status'] == 'done' else 'done'
+        if st.button('Қайта жоспарлау' if target == 'todo' else 'Аяқталды деп белгілеу', key=f'{prefix}-{task["id"]}', width='stretch'):
+            if api('PATCH', f'/tasks/{task["id"]}', json={'status': target}): saved('Тапсырма күйі жаңартылды')
 
 
-def plant_form(existing=None):
+def task_form(existing=None):
     p = existing or {}
     with st.form('edit' if existing else 'add', clear_on_submit=not existing):
-        a, b = st.columns(2)
-        name = a.text_input('Название *', p.get('name',''), max_chars=80)
-        species = b.text_input('Вид растения', p.get('species',''), max_chars=120)
-        cat_ids, room_ids = list(cats), list(room_names)
-        cat = a.selectbox('Категория', cat_ids, index=cat_ids.index(p.get('category_id',cat_ids[0])), format_func=cats.get)
-        room = b.selectbox('Комната', room_ids, index=room_ids.index(p.get('room_id',room_ids[0])), format_func=room_names.get)
-        days = a.number_input('Интервал полива, дней', 1, 90, p.get('watering_days',7))
-        price = b.number_input('Стоимость, ₸', 0.0, 10000000.0, float(p.get('price',0)), step=100.0)
-        watered = a.date_input('Последний полив', date.fromisoformat(p['last_watered']) if existing else date.today(), max_value=date.today())
-        notes = st.text_area('Заметки', p.get('notes',''), max_chars=2000)
-        submit = st.form_submit_button('Сохранить изменения' if existing else 'Добавить растение', type='primary')
-        if submit:
-            if not name.strip():
-                st.error('Введите название растения')
+        title = st.text_input('Тапсырма атауы *', p.get('title', ''), max_chars=100)
+        a,b = st.columns(2)
+        subject_ids, type_ids = list(subject_names), list(type_names)
+        subject = a.selectbox('Пән', subject_ids, index=subject_ids.index(p.get('subject_id', subject_ids[0])), format_func=subject_names.get)
+        kind = b.selectbox('Тапсырма түрі', type_ids, index=type_ids.index(p.get('type_id', type_ids[0])), format_func=type_names.get)
+        due = a.date_input('Тапсыру күні', date.fromisoformat(p['due_date']) if existing else TODAY+timedelta(days=1))
+        priority = b.selectbox('Басымдық', list(PRIORITY), index=p.get('priority',2)-1, format_func=PRIORITY.get)
+        minutes = a.number_input('Жоспарланған уақыт, минут', 1, 1440, p.get('estimated_minutes',60))
+        status = b.selectbox('Күйі', list(STATUS), index=list(STATUS).index(p.get('status','todo')), format_func=STATUS.get)
+        description = st.text_area('Тапсырма сипаттамасы', p.get('description',''), max_chars=3000)
+        if st.form_submit_button('Өзгерістерді сақтау' if existing else 'Тапсырманы қосу', type='primary'):
+            if not title.strip(): st.error('Тапсырманың атауын енгізіңіз')
             else:
-                payload = dict(name=name, species=species, category_id=cat, room_id=room, watering_days=days,
-                               price=price, last_watered=watered.isoformat(), notes=notes)
-                result = api('PATCH' if existing else 'POST', f'/plants/{p["id"]}' if existing else '/plants', json=payload)
-                if result:
-                    saved('Изменения сохранены' if existing else 'Растение добавлено в коллекцию')
+                payload = dict(title=title, description=description, subject_id=subject, type_id=kind,
+                               due_date=due.isoformat(), priority=priority, estimated_minutes=minutes, status=status)
+                if api('PATCH' if existing else 'POST', f'/tasks/{p["id"]}' if existing else '/tasks', json=payload):
+                    saved('Тапсырма сақталды')
 
 
-if page == 'Обзор':
-    st.markdown('<div class="eyebrow">Ваша домашняя оранжерея</div><div class="hero"><h1>Больше зелени.<br>Меньше забот.</h1><p>Все ваши растения, привычки ухода и маленькие зелёные победы — в одном месте.</p></div>', unsafe_allow_html=True)
-    a,b,c = st.columns(3)
-    a.metric('Растений в коллекции', len(plants))
-    b.metric('Ждут полива', sum(due_in(p)<=0 for p in plants))
-    c.metric('Комнат с растениями', len({p['room_id'] for p in plants}))
-    st.subheader('Сегодня в вашем саду')
-    st.caption('Начните с растений, которым сейчас нужно внимание.')
-    featured = sorted(plants, key=due_in)[:3]
-    for col, plant in zip(st.columns(3), featured):
-        with col:
-            card(plant)
-    if not plants:
-        st.info('Коллекция пока пуста. Добавьте первое растение в разделе «Моя коллекция».')
+if page == 'Басты бет':
+    st.markdown('<div class="kicker">СЕНІҢ ОҚУ КЕҢІСТІГІҢ</div><div class="hero"><div><h1>Оқуың өз қолыңда.<br>Бәрін ретімен баста.</h1><p>Тапсырмаларыңды жоспарла, мерзімдерді бақыла және әр күнгі еңбегіңнің нәтижесін көр.</p></div><div class="orbit">✦</div></div>', unsafe_allow_html=True)
+    a,b,c,d = st.columns(4)
+    a.metric('Белсенді тапсырма',len(active))
+    b.metric('Бүгін тапсыру',sum(t['due_date']==str(TODAY) for t in active))
+    c.metric('Аяқталған жұмыс',completed)
+    d.metric('Осы аптада, минут',sum(s['minutes'] for s in sessions if str(TODAY-timedelta(days=TODAY.weekday())) <= s['studied_on'] <= str(TODAY)))
+    left,right=st.columns([3,1])
+    left.subheader('Алдымен маңыздысы')
+    right.button('Барлық тапсырмалар →',on_click=go,args=('Тапсырмалар',),width='stretch')
+    st.caption('Мерзімі жақын жұмыстардан баста. Әр аяқталған тапсырма — алға басқан қадам.')
+    featured=sorted(active,key=lambda t:(t['due_date'],-t['priority']))[:3]
+    for col, task in zip(st.columns(3), featured):
+        with col: task_card(task,'home')
+    if not active: st.success('Барлық тапсырма аяқталды. Жаңа мақсатыңды жоспарлай аласың!')
+    st.subheader('Жалпы ілгерілеу')
+    st.progress(completed/len(tasks) if tasks else 0,text=f'{len(tasks)} тапсырманың {completed} тапсырмасы аяқталды')
 
-elif page == 'Моя коллекция':
-    st.title('Моя коллекция')
-    st.caption('У каждого растения — своё место и свой ритм.')
-    browse, add, edit = st.tabs(['Все растения', 'Добавить растение', 'Изменить или удалить'])
+elif page == 'Тапсырмалар':
+    st.title('Тапсырмалар')
+    st.caption('Бір тізім. Нақты жоспар. Бос ой.')
+    browse,add,edit=st.tabs(['Барлық тапсырмалар','Жаңа тапсырма','Өзгерту немесе жою'])
     with browse:
-        a,b,c = st.columns([2,1,1])
-        search = a.text_input('Поиск по названию', placeholder='Например, монстера')
-        category = b.selectbox('Категория', [None]+list(cats), format_func=lambda k: cats.get(k,'Все категории'))
-        room = c.selectbox('Комната', [None]+list(room_names), format_func=lambda k: room_names.get(k,'Все комнаты'))
-        with st.expander('Фильтр по стоимости'):
-            a,b = st.columns(2)
-            low = a.number_input('От, ₸', min_value=0.0, value=0.0)
-            high = b.number_input('До, ₸', min_value=0.0, value=10000000.0)
-        params = {'search':search,'min_price':low,'max_price':high}
-        if category is not None: params['category_id'] = category
-        if room is not None: params['room_id'] = room
-        filtered = api('GET','/plants',params=params)
+        a,b,c=st.columns([2,1,1])
+        search=a.text_input('Атауы бойынша іздеу',placeholder='Мысалы, SQL')
+        subject=b.selectbox('Пән бойынша сүзу',[None]+list(subject_names),format_func=lambda x:subject_names.get(x,'Барлық пәндер'))
+        status=c.selectbox('Күйі бойынша сүзу',[None]+list(STATUS),format_func=lambda x:STATUS.get(x,'Барлық күйлер'))
+        with st.expander('Қосымша сүзгілер'):
+            a,b,c=st.columns(3)
+            kind=a.selectbox('Түрі бойынша сүзу',[None]+list(type_names),format_func=lambda x:type_names.get(x,'Барлық түрлер'))
+            low=b.number_input('Ең аз уақыт, минут',0,1440,0)
+            high=c.number_input('Ең көп уақыт, минут',0,1440,1440)
+        params=dict(search=search,min_minutes=low,max_minutes=high)
+        if subject is not None: params['subject_id']=subject
+        if status is not None: params['status']=status
+        if kind is not None: params['type_id']=kind
+        filtered=api('GET','/tasks',params=params)
         if filtered is not None:
-            st.caption(f'Найдено растений: {len(filtered)}')
-            view = st.radio('Отображение', ['Карточки','Таблица'], horizontal=True)
-            if not filtered:
-                st.info('Ничего не найдено. Измените поиск или фильтры.')
-            elif view == 'Таблица':
-                rows = [{'ID':p['id'],'Название':p['name'],'Вид':p['species'],'Категория':cats[p['category_id']],
-                         'Комната':room_names[p['room_id']],'Стоимость, ₸':p['price'],
-                         'Полив каждые, дн.':p['watering_days'],'Последний полив':p['last_watered']} for p in filtered]
-                st.dataframe(pd.DataFrame(rows), hide_index=True, width='stretch')
-                st.download_button('Скачать таблицу CSV', pd.DataFrame(rows).to_csv(index=False).encode('utf-8-sig'), 'jasyl-plants.csv','text/csv')
+            st.caption(f'Табылған тапсырмалар: {len(filtered)}')
+            view=st.radio('Көрсету түрі',['Карточкалар','Кесте'],horizontal=True)
+            if not filtered: st.info('Тапсырма табылмады. Іздеу сөзін немесе сүзгілерді өзгертіңіз.')
+            elif view=='Кесте':
+                rows=[{'Атауы':t['title'],'Пән':subject_names[t['subject_id']],'Түрі':type_names[t['type_id']],
+                       'Күні':t['due_date'],'Күйі':STATUS[t['status']],'Басымдық':PRIORITY[t['priority']],
+                       'Минут':t['estimated_minutes']} for t in filtered]
+                frame=pd.DataFrame(rows)
+                st.dataframe(frame,hide_index=True,width='stretch')
+                st.download_button('CSV кестесін жүктеу',frame.to_csv(index=False).encode('utf-8-sig'),'oquspace-tasks.csv','text/csv')
             else:
                 for offset in range(0,len(filtered),3):
-                    for col, plant in zip(st.columns(3), filtered[offset:offset+3]):
-                        with col: card(plant)
-    with add:
-        st.subheader('Новый зелёный житель')
-        plant_form()
+                    for col,task in zip(st.columns(3),filtered[offset:offset+3]):
+                        with col: task_card(task,'list')
+    with add: task_form()
     with edit:
-        if plants:
-            selected = st.selectbox('Выберите растение', [p['id'] for p in plants], format_func=lambda i: next(f'{p["name"]} · №{i}' for p in plants if p['id']==i))
-            current = next(p for p in plants if p['id']==selected)
-            plant_form(current)
-            st.markdown('#### Удаление растения')
-            confirm = st.checkbox('Удалить растение и все записи ухода', key=f'confirm-{selected}')
-            if st.button('Удалить растение', disabled=not confirm):
-                if api('DELETE',f'/plants/{selected}'):
-                    saved('Растение и связанные записи удалены')
-        else:
-            st.info('Сначала добавьте растение.')
+        if tasks:
+            selected=st.selectbox('Тапсырманы таңдаңыз',[t['id'] for t in tasks],format_func=lambda i:next(f'{t["title"]} · №{i}' for t in tasks if t['id']==i))
+            task_form(next(t for t in tasks if t['id']==selected))
+            st.divider()
+            confirm=st.checkbox('Тапсырманы және оның оқу жазбаларын жою',key=f'delete-{selected}')
+            if st.button('Тапсырманы жою',disabled=not confirm):
+                if api('DELETE',f'/tasks/{selected}'): saved('Тапсырма және оған қатысты жазбалар жойылды')
+        else: st.info('Алдымен жаңа тапсырма қосыңыз.')
 
-elif page == 'Календарь ухода':
-    st.title('Календарь ухода')
-    st.caption('План полива рассчитан по последней дате и заданному интервалу.')
-    for p in sorted(plants,key=due_in):
+elif page=='Апталық жоспар':
+    st.title('Апталық жоспар')
+    st.caption('Аптадағы жүктемені алдын ала көріп, уақытыңды бөл.')
+    selected=st.date_input('Аптаны таңдау',TODAY)
+    start=selected-timedelta(days=selected.weekday())
+    days=['Дүйсенбі','Сейсенбі','Сәрсенбі','Бейсенбі','Жұма','Сенбі','Жексенбі']
+    show_done=st.checkbox('Аяқталған тапсырмаларды көрсету',value=True)
+    for offset in range(7):
+        current=start+timedelta(days=offset)
+        items=[t for t in tasks if t['due_date']==str(current) and (show_done or t['status']!='done')]
         with st.container(border=True):
-            a,b,c = st.columns([2,2,1])
-            a.markdown(f'**{p["name"]}**')
-            a.caption(room_names[p['room_id']])
-            days = due_in(p)
-            b.write('Сегодня' if days == 0 else f'Просрочен на {-days} дн.' if days < 0 else f'Через {days} дн.')
-            b.caption(str(date.fromisoformat(p['last_watered'])+timedelta(days=p['watering_days'])))
-            if c.button('Полить',key=f'calendar-{p["id"]}'):
-                if api('POST',f'/plants/{p["id"]}/care',json={'action':'Полив'}): saved('Полив записан')
-    if not plants: st.info('Добавьте растения, чтобы появился план ухода.')
+            st.markdown(f'**{days[offset]} · {current.strftime("%d.%m")}**' + (' · Бүгін' if current==TODAY else ''))
+            if not items: st.caption('Жоспарланған тапсырма жоқ')
+            for task in items:
+                a,b,c=st.columns([3,2,1])
+                a.write(task['title']); b.caption(f'{subject_names[task["subject_id"]]} · {task["estimated_minutes"]} минут')
+                c.caption(STATUS[task['status']])
+    overdue=[t for t in active if t['due_date']<str(TODAY)]
+    if overdue:
+        st.warning(f'Мерзімі өткен тапсырмалар: {len(overdue)}. Оларды тапсырмалар бөлімінде қайта жоспарлауға болады.')
 
-elif page == 'Журнал':
-    st.title('История заботы')
-    st.caption('Полив, подкормка, пересадка и наблюдения за вашей коллекцией.')
-    if plants:
-        with st.form('care'):
-            a,b = st.columns(2)
-            plant_id = a.selectbox('Растение',[p['id'] for p in plants],format_func=lambda i: next(p['name'] for p in plants if p['id']==i))
-            action = b.selectbox('Действие',['Полив','Подкормка','Пересадка','Осмотр'])
-            note = st.text_input('Заметка',max_chars=1000)
-            if st.form_submit_button('Записать уход',type='primary'):
-                if api('POST',f'/plants/{plant_id}/care',json={'action':action,'note':note}): saved('Запись добавлена')
-    logs = api('GET','/care-logs')
-    if logs:
-        names = {p['id']:p['name'] for p in plants}
-        st.dataframe(pd.DataFrame([{'Дата':x['performed_on'],'Растение':names.get(x['plant_id'],''),'Действие':x['action'],'Заметка':x['note']} for x in logs]),hide_index=True,width='stretch')
-    else: st.info('Пока нет записей об уходе.')
+elif page=='Оқу журналы':
+    st.title('Оқу журналы')
+    st.caption('Бүгін не үйрендің? Бөлген уақытыңды жазып отыр.')
+    if tasks:
+        with st.form('study',clear_on_submit=True):
+            task_id=st.selectbox('Оқыған тапсырма',[t['id'] for t in tasks],format_func=lambda i:next(t['title'] for t in tasks if t['id']==i))
+            a,b=st.columns(2)
+            minutes=a.number_input('Оқыған уақыт, минут',1,720,25)
+            studied=b.date_input('Оқу күні',TODAY,max_value=TODAY)
+            note=st.text_input('Не істедім?',max_chars=1000,placeholder='Мысалы, үш есеп шығардым')
+            if st.form_submit_button('Оқу уақытын сақтау',type='primary'):
+                if api('POST',f'/tasks/{task_id}/sessions',json=dict(minutes=minutes,studied_on=str(studied),note=note)):
+                    saved('Оқу уақыты журналға қосылды')
+    else: st.info('Оқу уақытын жазу үшін алдымен тапсырма қосыңыз.')
+    if sessions:
+        names={t['id']:t['title'] for t in tasks}
+        st.dataframe(pd.DataFrame([{'Күні':s['studied_on'],'Тапсырма':names.get(s['task_id'],''),'Минут':s['minutes'],'Жазба':s['note']} for s in sessions]),hide_index=True,width='stretch')
+    else: st.info('Оқу жазбалары әзірге жоқ.')
+
+elif page=='Пәндер':
+    st.title('Менің пәндерім')
+    st.caption('Әр пәннің тапсырмалары мен орындалу барысы бір жерде.')
+    for subject in subjects:
+        items=[t for t in tasks if t['subject_id']==subject['id']]
+        done=sum(t['status']=='done' for t in items)
+        with st.container(border=True):
+            st.subheader(subject['name'])
+            if subject['teacher']: st.caption(f'Оқытушы: {subject["teacher"]}')
+            st.progress(done/len(items) if items else 0,text=f'{len(items)} тапсырма · {done} аяқталды')
+    with st.expander('Жаңа пән қосу'):
+        with st.form('subject',clear_on_submit=True):
+            name=st.text_input('Пән атауы',max_chars=80)
+            teacher=st.text_input('Оқытушының аты-жөні',max_chars=100)
+            if st.form_submit_button('Пәнді қосу'):
+                if not name.strip(): st.error('Пән атауын енгізіңіз')
+                elif api('POST','/subjects',json={'name':name,'teacher':teacher}): saved('Жаңа пән қосылды')
+
+elif page=='Нәтижелер':
+    st.title('Менің нәтижелерім')
+    st.caption('Бәсекелесің — кешегі өзің. Ілгерілеуіңді бақыла.')
+    a,b,c=st.columns(3)
+    a.metric('Барлық оқу уақыты',f'{sum(s["minutes"] for s in sessions)} мин')
+    b.metric('Аяқталған үлесі',f'{round(completed/len(tasks)*100) if tasks else 0}%')
+    c.metric('Оқыған күндер',len({s['studied_on'] for s in sessions}))
+    st.subheader('Соңғы 7 күндегі оқу уақыты')
+    series=[{'Күні':str(TODAY-timedelta(days=i)),'Минут':sum(s['minutes'] for s in sessions if s['studied_on']==str(TODAY-timedelta(days=i)))} for i in reversed(range(7))]
+    st.bar_chart(pd.DataFrame(series),x='Күні',y='Минут',color='#7867cf')
+    st.subheader('Пәндер бойынша ілгерілеу')
+    for subject in subjects:
+        items=[t for t in tasks if t['subject_id']==subject['id']]
+        done=sum(t['status']=='done' for t in items)
+        st.progress(done/len(items) if items else 0,text=f'{subject["name"]}: {done}/{len(items)}')
 
 else:
-    st.title('О Jasyl')
-    st.write('Я создала Jasyl, чтобы удобно хранить сведения о комнатных растениях и планировать уход за ними.')
-    st.write('В коллекции можно искать, добавлять, редактировать и удалять растения. В календаре виден ближайший полив, а журнал хранит историю ухода.')
-    st.markdown('**Автор:** Нұрсая Жұматай  \n**Группа:** ИС 24 а1')
-    st.link_button('Исходный код на GitHub','https://github.com/nursayaya1/applied-is-project-2026-jasyl')
+    st.title('OquSpace туралы')
+    st.write('Мен OquSpace жобасын студенттің күнделікті оқуын реттеуге көмектесу үшін жасадым. Пәндер, тапсырмалар, тапсыру мерзімдері және оқу уақыты бір жерде сақталады.')
+    st.write('Тапсырма қосып, басымдығын белгілеймін. Апталық жоспарда жақын мерзімдерді көремін. Оқу журналында жұмсаған уақытымды жазып, нәтижелер бөлімінде ілгерілеуімді бақылаймын.')
+    st.markdown('**Авторы:** Нұрсая Жұматай  \n**Тобы:** ИС 24 а1')
+    st.link_button('GitHub-тағы жоба коды',REPO)
+    st.caption('Оқу көрсетілімі. Жеке тіркелгі әзірге қарастырылмаған.')

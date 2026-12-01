@@ -1,40 +1,39 @@
 from datetime import date
-from typing import Optional
-
 from sqlmodel import Field, Relationship, SQLModel
 
 
-class Category(SQLModel, table=True):
-    id: Optional[int] = Field(default=None, primary_key=True)
+class Subject(SQLModel, table=True):
+    id: int | None = Field(default=None, primary_key=True)
     name: str = Field(index=True, unique=True)
-    plants: list['Plant'] = Relationship(back_populates='category')
+    teacher: str = ''
+    tasks: list['Task'] = Relationship(back_populates='subject')
 
 
-class Room(SQLModel, table=True):
-    id: Optional[int] = Field(default=None, primary_key=True)
+class TaskType(SQLModel, table=True):
+    id: int | None = Field(default=None, primary_key=True)
     name: str = Field(index=True, unique=True)
-    plants: list['Plant'] = Relationship(back_populates='room')
+    tasks: list['Task'] = Relationship(back_populates='task_type')
 
 
-class Plant(SQLModel, table=True):
-    id: Optional[int] = Field(default=None, primary_key=True)
-    name: str = Field(index=True)
-    species: str = ''
-    category_id: int = Field(foreign_key='category.id')
-    room_id: int = Field(foreign_key='room.id')
-    watering_days: int = 7
-    price: float = 0
-    last_watered: date = Field(default_factory=date.today)
-    notes: str = ''
-    category: Category = Relationship(back_populates='plants')
-    room: Room = Relationship(back_populates='plants')
-    logs: list['CareLog'] = Relationship(back_populates='plant', cascade_delete=True)
+class Task(SQLModel, table=True):
+    id: int | None = Field(default=None, primary_key=True)
+    title: str = Field(index=True)
+    description: str = ''
+    subject_id: int = Field(foreign_key='subject.id')
+    type_id: int = Field(foreign_key='tasktype.id')
+    due_date: date = Field(default_factory=date.today)
+    priority: int = 2
+    estimated_minutes: int = 60
+    status: str = 'todo'
+    subject: Subject = Relationship(back_populates='tasks')
+    task_type: TaskType = Relationship(back_populates='tasks')
+    sessions: list['StudySession'] = Relationship(back_populates='task', cascade_delete=True)
 
 
-class CareLog(SQLModel, table=True):
-    id: Optional[int] = Field(default=None, primary_key=True)
-    plant_id: int = Field(foreign_key='plant.id', ondelete='CASCADE', index=True)
-    action: str
-    performed_on: date = Field(default_factory=date.today)
+class StudySession(SQLModel, table=True):
+    id: int | None = Field(default=None, primary_key=True)
+    task_id: int = Field(foreign_key='task.id', ondelete='CASCADE', index=True)
+    minutes: int
+    studied_on: date = Field(default_factory=date.today)
     note: str = ''
-    plant: Plant = Relationship(back_populates='logs')
+    task: Task = Relationship(back_populates='sessions')

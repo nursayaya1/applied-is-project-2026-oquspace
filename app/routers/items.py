@@ -1,88 +1,84 @@
 from fastapi import APIRouter, Depends, HTTPException, Query, Response
 from sqlmodel import Session, select
 from app.database.db import get_session
-from app.database.models import Plant, Category, Room, CareLog
-from app.schemas import PlantCreate, PlantUpdate, CareCreate
-from datetime import date
+from app.database.models import Task, Subject, TaskType, StudySession
+from app.schemas import TaskCreate, TaskUpdate, SessionCreate, TaskStatus
 
-router = APIRouter(prefix='/plants', tags=['Растения'])
+router = APIRouter(prefix='/tasks', tags=['Тапсырмалар'])
 
 
-def find_plant(plant_id, session):
-    plant = session.get(Plant, plant_id)
-    if plant is None:
-        raise HTTPException(404, 'Растение не найдено')
-    return plant
+def find_task(task_id, session):
+    task = session.get(Task, task_id)
+    if task is None:
+        raise HTTPException(404, 'Тапсырма табылмады')
+    return task
 
 
 def check_references(data, session):
-    for field, model in [('category_id', Category), ('room_id', Room)]:
+    for field, model in [('subject_id', Subject), ('type_id', TaskType)]:
         if field in data and not session.get(model, data[field]):
-            raise HTTPException(422, f'Не найдено значение {field}')
+            raise HTTPException(422, f'{field} мәні табылмады')
 
 
-@router.get('', response_model=list[Plant])
-def list_plants(search: str = Query('', max_length=80), category_id: int | None = None,
-                room_id: int | None = None, min_price: float = Query(0, ge=0),
-                max_price: float | None = Query(None, ge=0),
-                session: Session = Depends(get_session)):
-    if max_price is not None and max_price < min_price:
-        raise HTTPException(422, 'Максимальная цена меньше минимальной')
-    query = select(Plant).where(Plant.price >= min_price)
-    if max_price is not None:
-        query = query.where(Plant.price <= max_price)
-    if category_id is not None:
-        query = query.where(Plant.category_id == category_id)
-    if room_id is not None:
-        query = query.where(Plant.room_id == room_id)
-    # Python casefold also handles Cyrillic, unlike SQLite's default lower().
-    rows = session.exec(query.order_by(Plant.id)).all()
-    term = search.strip().casefold()
-    return [p for p in rows if term in p.name.casefold()]
+@router.get('', response_model=list[Task], summary='Тапсырмалар тізімін алу')
+def list_tasks(search: str = Query('', max_length=100), subject_id: int | None = None,
+               type_id: int | None = None, status: TaskStatus | None = None,
+               min_minutes: int = Query(0, ge=0), max_minutes: int | None = Query(None, ge=0),
+               session: Session = Depends(get_session)):
+    if max_minutes is not None and max_minutes < min_minutes:
+        raise HTTPException(422, 'Ең жоғарғы уақыт ең төменгі уақыттан аз')
+    query = select(Task).where(Task.estimated_minutes >= min_minutes)
+    if max_minutes is not None:
+        query = query.where(Task.estimated_minutes <= max_minutes)
+    if subject_id is not None:
+        query = query.where(Task.subject_id == subject_id)
+    if type_id is not None:
+        query = query.where(Task.type_id == type_id)
+    if status is not None:
+        query = query.where(Task.status == status)
+    rows = session.exec(query.order_by(Task.due_date, Task.id)).all()
+    return [task for task in rows if search.strip().casefold() in task.title.casefold()]
 
 
-@router.get('/{plant_id}', response_model=Plant)
-def get_plant(plant_id: int, session: Session = Depends(get_session)):
-    return find_plant(plant_id, session)
+@router.get('/{task_id}', response_model=Task, summary='Бір тапсырманы алу')
+def get_task(task_id: int, session: Session = Depends(get_session)):
+    return find_task(task_id, session)
 
 
-@router.post('', response_model=Plant, status_code=201)
-def create_plant(data: PlantCreate, session: Session = Depends(get_session)):
+@router.post('', response_model=Task, status_code=201, summary='Тапсырма қосу')
+def create_task(data: TaskCreate, session: Session = Depends(get_session)):
     check_references(data.model_dump(), session)
-    plant = Plant.model_validate(data.model_dump())
-    session.add(plant)
+    task = Task.model_validate(data.model_dump())
+    session.add(task)
     session.commit()
-    session.refresh(plant)
-    return plant
+    session.refresh(task)
+    return task
 
 
-@router.patch('/{plant_id}', response_model=Plant)
-def update_plant(plant_id: int, data: PlantUpdate, session: Session = Depends(get_session)):
-    plant = find_plant(plant_id, session)
+@router.patch('/{task_id}', response_model=Task, summary='Тапсырманы өзгерту')
+def update_task(task_id: int, data: TaskUpdate, session: Session = Depends(get_session)):
+    task = find_task(task_id, session)
     updates = data.model_dump(exclude_unset=True)
     check_references(updates, session)
-    plant.sqlmodel_update(updates)
-    session.add(plant)
+    task.sqlmodel_update(updates)
+    session.add(task)
     session.commit()
-    session.refresh(plant)
-    return plant
+    session.refresh(task)
+    return task
 
 
-@router.delete('/{plant_id}', status_code=204)
-def delete_plant(plant_id: int, session: Session = Depends(get_session)):
-    session.delete(find_plant(plant_id, session))
+@router.delete('/{task_id}', status_code=204, summary='Тапсырманы жою')
+def delete_task(task_id: int, session: Session = Depends(get_session)):
+    session.delete(find_task(task_id, session))
     session.commit()
     return Response(status_code=204)
 
 
-@router.post('/{plant_id}/care', response_model=CareLog, status_code=201)
-def add_care(plant_id: int, data: CareCreate, session: Session = Depends(get_session)):
-    plant = find_plant(plant_id, session)
-    log = CareLog(plant_id=plant_id, **data.model_dump())
-    if data.action == 'Полив':
-        plant.last_watered = date.today()
-        session.add(plant)
-    session.add(log)
+@router.post('/{task_id}/sessions', response_model=StudySession, status_code=201, summary='Оқу уақытын жазу')
+def add_session(task_id: int, data: SessionCreate, session: Session = Depends(get_session)):
+    find_task(task_id, session)
+    entry = StudySession(task_id=task_id, **data.model_dump())
+    session.add(entry)
     session.commit()
-    session.refresh(log)
-    return log
+    session.refresh(entry)
+    return entry

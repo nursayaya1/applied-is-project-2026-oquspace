@@ -23,7 +23,7 @@ def start_backend():
                 return server
         except OSError:
             time.sleep(.1)
-    raise RuntimeError('Backend не запустился')
+    raise RuntimeError('Сервер іске қосылмады')
 
 
 if not os.getenv('BACKEND_URL'):

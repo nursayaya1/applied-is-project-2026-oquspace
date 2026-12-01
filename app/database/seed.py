@@ -1,36 +1,36 @@
 from datetime import date, timedelta
 from sqlmodel import Session, select
 from app.database.db import engine, init_db
-from app.database.models import Category, Room, Plant, CareLog
+from app.database.models import Subject, TaskType, Task, StudySession
 
 
 def seed():
     init_db()
     with Session(engine) as session:
-        if session.exec(select(Category)).first():
+        if session.exec(select(Subject)).first():
             return
-        categories = [Category(name=n) for n in ['Лиственные', 'Суккуленты', 'Цветущие']]
-        rooms = [Room(name=n) for n in ['Гостиная', 'Спальня', 'Кухня']]
-        session.add_all(categories + rooms)
+        subjects = [Subject(name=n) for n in ['Қолданбалы бағдарламалау', 'Дерекқорлар', 'Ағылшын тілі']]
+        types = [TaskType(name=n) for n in ['Зертханалық жұмыс', 'Үй тапсырмасы', 'Емтиханға дайындық']]
+        session.add_all(subjects + types)
         session.flush()
         data = [
-            ('Монстера', 'Monstera deliciosa', 0, 0, 7, 6500, 8),
-            ('Фикус', 'Ficus elastica', 0, 1, 7, 4900, 3),
-            ('Эхеверия', 'Echeveria elegans', 1, 2, 14, 1800, 5),
-            ('Спатифиллум', 'Spathiphyllum', 2, 0, 5, 4200, 5),
-            ('Алоэ', 'Aloe vera', 1, 2, 14, 2500, 2),
+            ('FastAPI арқылы сұраулар құру', 0, 0, 0, 3, 90, 'in_progress', 'GET және POST сұрауларын тексеріп, нәтижесін есепке енгізу.'),
+            ('SQL кестелерінің байланысын жасау', 1, 0, 1, 3, 60, 'todo', 'Бастапқы және сыртқы кілттерді қолдану. ER сызбасын дайындау.'),
+            ('Жаңа сөздерді қайталау', 2, 1, 2, 1, 25, 'todo', 'Оқу және технология тақырыбындағы 20 сөзді қайталау.'),
+            ('Python функцияларын қайталау', 0, 2, -1, 2, 45, 'todo', 'Аргументтер, қайтарылатын мән және қателерді өңдеу.'),
+            ('Дерекқор моделін жобалау', 1, 0, -2, 2, 80, 'done', 'Төрт кестеден тұратын оқу жүйесінің моделін құру.'),
         ]
-        for name, species, cat, room, days, price, ago in data:
-            plant = Plant(name=name, species=species, category_id=categories[cat].id,
-                          room_id=rooms[room].id, watering_days=days, price=price,
-                          last_watered=date.today()-timedelta(days=ago))
-            session.add(plant)
+        for index, (title, sub, kind, offset, priority, minutes, status, description) in enumerate(data):
+            task = Task(title=title, description=description, subject_id=subjects[sub].id,
+                        type_id=types[kind].id, due_date=date.today()+timedelta(days=offset),
+                        priority=priority, estimated_minutes=minutes, status=status)
+            session.add(task)
             session.flush()
-            session.add(CareLog(plant_id=plant.id, action='Полив', performed_on=plant.last_watered,
-                                note='Первичная запись коллекции'))
+            session.add(StudySession(task_id=task.id, minutes=20+index*5,
+                                     studied_on=date.today()-timedelta(days=index), note='Бастапқы оқу жазбасы'))
         session.commit()
 
 
 if __name__ == '__main__':
     seed()
-    print('Jasyl: база данных подготовлена')
+    print('OquSpace: OK')

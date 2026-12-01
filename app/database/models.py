@@ -37,3 +37,17 @@ class StudySession(SQLModel, table=True):
     studied_on: date = Field(default_factory=date.today)
     note: str = ''
     task: Task = Relationship(back_populates='sessions')
+
+
+class User(SQLModel, table=True):
+    id: int | None = Field(default=None, primary_key=True)
+    username: str = Field(unique=True, index=True)
+    password_hash: str
+    role: str = 'student'
+
+
+class AccessToken(SQLModel, table=True):
+    id: int | None = Field(default=None, primary_key=True)
+    token_hash: str = Field(unique=True, index=True)
+    user_id: int = Field(foreign_key='user.id', ondelete='CASCADE')
+    expires_at: int

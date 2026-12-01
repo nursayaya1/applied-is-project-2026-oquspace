@@ -1,5 +1,15 @@
-name: Tests and Docker
-on: [push, pull_request]
+name: OquSpace quality checks
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      training_failure:
+        description: 'Оқу үшін әдейі сәтсіз тест орындау'
+        type: boolean
+        default: false
+permissions:
+  contents: read
 jobs:
   verify:
     runs-on: ubuntu-latest
@@ -8,8 +18,11 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: pip install -r requirements.txt
-      - run: python -m pytest -v
+      - run: pip install -r requirements-dev.txt
+      - run: python -m pytest -v --junitxml=artifacts/pytest.xml
+        env:
+          TRAINING_FAILURE: ${{ inputs.training_failure }}
+      - run: python -m bandit -r app -f json -o artifacts/bandit.json
       - run: docker compose config --quiet
       - run: docker compose up --build -d --wait
       - run: |
@@ -23,3 +36,11 @@ jobs:
         run: docker compose logs
       - if: always()
         run: docker compose down
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: quality-results
+          path: |
+            artifacts/pytest.xml
+            artifacts/bandit.json
+            docs/verification-ui.json

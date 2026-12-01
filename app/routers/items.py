@@ -3,6 +3,7 @@ from sqlmodel import Session, select
 from app.database.db import get_session
 from app.database.models import Task, Subject, TaskType, StudySession
 from app.schemas import TaskCreate, TaskUpdate, SessionCreate, TaskStatus
+from app.security import current_user
 
 router = APIRouter(prefix='/tasks', tags=['Тапсырмалар'])
 
@@ -45,7 +46,7 @@ def get_task(task_id: int, session: Session = Depends(get_session)):
     return find_task(task_id, session)
 
 
-@router.post('', response_model=Task, status_code=201, summary='Тапсырма қосу')
+@router.post('', response_model=Task, status_code=201, summary='Тапсырма қосу', dependencies=[Depends(current_user)])
 def create_task(data: TaskCreate, session: Session = Depends(get_session)):
     check_references(data.model_dump(), session)
     task = Task.model_validate(data.model_dump())
@@ -55,7 +56,7 @@ def create_task(data: TaskCreate, session: Session = Depends(get_session)):
     return task
 
 
-@router.patch('/{task_id}', response_model=Task, summary='Тапсырманы өзгерту')
+@router.patch('/{task_id}', response_model=Task, summary='Тапсырманы өзгерту', dependencies=[Depends(current_user)])
 def update_task(task_id: int, data: TaskUpdate, session: Session = Depends(get_session)):
     task = find_task(task_id, session)
     updates = data.model_dump(exclude_unset=True)
@@ -67,14 +68,14 @@ def update_task(task_id: int, data: TaskUpdate, session: Session = Depends(get_s
     return task
 
 
-@router.delete('/{task_id}', status_code=204, summary='Тапсырманы жою')
+@router.delete('/{task_id}', status_code=204, summary='Тапсырманы жою', dependencies=[Depends(current_user)])
 def delete_task(task_id: int, session: Session = Depends(get_session)):
     session.delete(find_task(task_id, session))
     session.commit()
     return Response(status_code=204)
 
 
-@router.post('/{task_id}/sessions', response_model=StudySession, status_code=201, summary='Оқу уақытын жазу')
+@router.post('/{task_id}/sessions', response_model=StudySession, status_code=201, summary='Оқу уақытын жазу', dependencies=[Depends(current_user)])
 def add_session(task_id: int, data: SessionCreate, session: Session = Depends(get_session)):
     find_task(task_id, session)
     entry = StudySession(task_id=task_id, **data.model_dump())
@@ -82,3 +83,14 @@ def add_session(task_id: int, data: SessionCreate, session: Session = Depends(ge
     session.commit()
     session.refresh(entry)
     return entry
+
+
+@router.put('/{task_id}', response_model=Task, summary='Тапсырманы толық алмастыру', dependencies=[Depends(current_user)])
+def replace_task(task_id: int, data: TaskCreate, session: Session = Depends(get_session)):
+    task = find_task(task_id, session)
+    check_references(data.model_dump(), session)
+    task.sqlmodel_update(data.model_dump())
+    session.add(task)
+    session.commit()
+    session.refresh(task)
+    return task

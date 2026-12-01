@@ -39,6 +39,9 @@ button{min-height:40px!important}
 
 def api(method, path, **kwargs):
     try:
+        token = st.session_state.get('access_token')
+        if token:
+            kwargs['headers'] = {'Authorization': f'Bearer {token}'}
         response = requests.request(method, BASE_URL + path, timeout=12, **kwargs)
         response.raise_for_status()
         return response.json() if response.content else True
@@ -73,6 +76,30 @@ with st.sidebar:
     st.markdown('**Кішкентай қадам. Үлкен нәтиже.**')
     st.caption('Бүгінгі жоспарыңды реттеп, маңыздысына уақыт бөл.')
     st.caption('Нұрсая Жұматай · ИС 24 а1')
+    st.divider()
+    if st.session_state.get('access_token'):
+        st.caption(f'Кірген пайдаланушы: {st.session_state.get("username", "студент")}')
+        if st.button('Жүйеден шығу'):
+            api('DELETE', '/auth/logout')
+            st.session_state.pop('access_token', None)
+            st.session_state.pop('username', None)
+            st.rerun()
+    else:
+        st.caption('Көру ашық. Өзгеріс енгізу үшін жүйеге кіріңіз.')
+        with st.expander('Кіру немесе тіркелу'):
+            mode = st.radio('Тіркелгі әрекеті', ['Кіру', 'Тіркелу'])
+            with st.form('auth'):
+                username = st.text_input('Пайдаланушы аты', help='3–40 латын әрпі, сан немесе төменгі сызық')
+                password = st.text_input('Құпиясөз', type='password', help='Кемінде 10 таңба, әріп және сан')
+                if st.form_submit_button('Жалғастыру'):
+                    credentials = {'username':username, 'password':password}
+                    registered = mode == 'Кіру' or api('POST','/auth/register',json=credentials)
+                    if registered:
+                        result = api('POST','/auth/login',json=credentials)
+                        if result:
+                            st.session_state['access_token'] = result['access_token']
+                            st.session_state['username'] = username
+                            st.rerun()
 
 if 'notice' in st.session_state:
     st.success(st.session_state.pop('notice'))
@@ -276,4 +303,4 @@ else:
     st.write('Тапсырма қосып, басымдығын белгілеймін. Апталық жоспарда жақын мерзімдерді көремін. Оқу журналында жұмсаған уақытымды жазып, нәтижелер бөлімінде ілгерілеуімді бақылаймын.')
     st.markdown('**Авторы:** Нұрсая Жұматай  \n**Тобы:** ИС 24 а1')
     st.link_button('GitHub-тағы жоба коды',REPO)
-    st.caption('Оқу көрсетілімі. Жеке тіркелгі әзірге қарастырылмаған.')
+    st.caption('Ортақ оқу көрсетілімі: тіркелген студенттер бір тапсырмалар кеңістігінде жұмыс істейді. Жеке құпия деректерді енгізбеңіз.')
